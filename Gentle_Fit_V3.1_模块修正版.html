@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Gentle Fit V3.1｜训练·体态·饮食·趋势</title>
+<style>
+:root{
+  --bg:#f7f8fb;--card:#fff;--text:#20242b;--muted:#7b828d;--line:#e7ebf1;
+  --accent:#607166;--accent2:#91a397;--accent-soft:#edf3ef;
+  --rose:#f8eeee;--green:#eef6f0;--blue:#edf3f8;--lav:#f2eff8;--sand:#f6f1e9;
+  --shadow:0 8px 26px rgba(28,36,48,.05)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif}
+button,input,select{font:inherit}
+.app{min-height:100vh}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(247,248,251,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(231,235,241,.92)}
+.topbar-inner{max-width:1020px;margin:auto;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:19px;font-weight:850;letter-spacing:-.02em}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.container{max-width:1020px;margin:auto;padding:16px 14px 100px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px}
+.hero{background:linear-gradient(145deg,#fff,#fafcfb);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.hero h1{font-size:28px;line-height:1.15;margin:8px 0 6px;letter-spacing:-.03em}
+.hero p{font-size:13px;color:var(--muted);line-height:1.65;margin:0}
+.kicker{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#fafbfc;border:1px solid var(--line);border-radius:15px;padding:12px}
+.stat b{font-size:21px;display:block}.stat span{font-size:10px;color:var(--muted)}
+.bigstat{font-size:36px;font-weight:850;line-height:.95;letter-spacing:-.04em}
+.muted{color:var(--muted)}
+.section-title{margin:24px 2px 10px}
+.section-title h2{margin:0;font-size:19px;letter-spacing:-.02em}
+.section-title p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.quick{padding:14px;border-radius:18px;border:1px solid var(--line);background:#fbfcfd;cursor:pointer}
+.quick b{display:block;font-size:14px}.quick span{font-size:11px;color:var(--muted);display:block;margin-top:4px}.quick .icon{font-size:20px;margin-bottom:8px}
+.navbar{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.nav-inner{max-width:820px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr);padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+.nav-btn{border:0;background:transparent;padding:6px 2px;color:#8a919b;font-size:10px;cursor:pointer}
+.nav-btn .ico{display:block;font-size:18px;line-height:1.2;margin-bottom:2px}.nav-btn.active{color:var(--accent);font-weight:800}
+.btn{border:0;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:760;cursor:pointer}
+.btn-soft{background:#edf0f3;color:#303842}.btn-main{background:var(--accent);color:#fff}
+.note-box{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--accent-soft);font-size:12px;color:#526157;line-height:1.6}
+.progress{height:10px;border-radius:999px;background:#edf0f3;overflow:hidden}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#819488,#607166);transition:.3s}
+.day-card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.day-head{padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.day-head-left{display:flex;gap:11px;align-items:center}
+.day-dot{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:13px;font-weight:850}
+.d1{background:var(--rose)}.d2{background:var(--green)}.d3{background:var(--blue)}.d4{background:var(--lav)}
+.day-title{font-weight:800}.day-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.chev{color:var(--muted);transition:.2s}.day-card.open .chev{transform:rotate(180deg)}
+.day-body{display:none;padding:0 16px 12px}.day-card.open .day-body{display:block}
+.mini-progress{height:6px;background:#eff1f4;border-radius:999px;overflow:hidden;margin:0 16px 12px}.mini-progress>div{height:100%;width:0;background:#98a89d;transition:.3s}
+.exercise{display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.checkwrap{position:relative;width:24px;height:24px;margin-top:1px}.checkwrap input{position:absolute;opacity:0;pointer-events:none}
+.checkui{width:24px;height:24px;border-radius:50%;border:1.5px solid #cfd5dd;background:#fff;display:grid;place-items:center}
+.checkwrap input:checked+.checkui{background:var(--accent);border-color:var(--accent)}.checkwrap input:checked+.checkui:after{content:"✓";color:#fff;font-size:14px;font-weight:900}
+.exercise.done .ex-name{text-decoration:line-through;color:#8a929d}
+.ex-name{font-weight:760}.ex-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px}
+.rx{font-size:12px;font-weight:760;white-space:nowrap;padding-top:3px}
+.fields{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.fields input,.field{border:1px solid #dde2e9;background:#fbfcfd;border-radius:11px;padding:8px 9px;font-size:12px}.fields input{width:86px}
+.checkin-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mood-btn{border:1px solid #dfe4e9;background:#fff;color:#59616b;border-radius:999px;padding:7px 10px;font-size:11px;cursor:pointer}
+.mood-btn.active{background:var(--accent-soft);border-color:#cfdad2;color:#526157}
+.log-btn{width:100%;margin-top:10px;background:var(--accent);color:#fff;border:0;border-radius:13px;padding:11px 13px;font-weight:800;cursor:pointer}
+.soft-list{display:grid;gap:8px}
+.soft-check{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:14px;background:#fafbfc;border:1px solid var(--line)}
+.soft-check input{accent-color:var(--accent);margin-top:3px}.soft-check b{font-size:13px}.soft-check span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45}
+.rule{padding:13px 14px;border-radius:16px;background:#fafbfc;border:1px solid var(--line);font-size:12px;color:#4e5661;line-height:1.7}
+.subtabs{display:flex;gap:8px;overflow:auto;padding:2px 0 10px}.subtab{border:1px solid #dfe4e9;background:#fff;color:#68717c;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:760;white-space:nowrap;cursor:pointer}.subtab.active{background:var(--accent-soft);border-color:#cfdad2;color:#526157}
+.subpanel{display:none}.subpanel.active{display:block}
+.review{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:650px){.review{grid-template-columns:1fr}}
+.review label{font-size:11px;color:var(--muted)}.review input{margin-top:5px;width:100%;border:1px solid #dde2e9;border-radius:12px;padding:10px 11px;background:#fbfcfd}
+.review-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:650px){.review-kpis{grid-template-columns:repeat(2,1fr)}}
+.review-kpi{padding:12px;border:1px solid var(--line);border-radius:14px;background:#fafbfc}.review-kpi b{display:block;font-size:18px}.review-kpi span{font-size:10px;color:var(--muted)}
+.food-entry{display:grid;grid-template-columns:1fr 86px 86px auto;gap:8px;align-items:center}@media(max-width:700px){.food-entry{grid-template-columns:1fr 1fr}.food-entry button{grid-column:2}}
+.food-entry input{width:100%;border:1px solid #dde2e9;border-radius:10px;padding:8px 9px;background:#fff;font-size:12px}
+.food-entry button{border:0;background:#eef1f4;color:#4b5560;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:750;cursor:pointer}
+.food-list{display:grid;gap:7px;margin-top:10px}.food-item{display:flex;justify-content:space-between;gap:10px;padding:10px 11px;border-radius:13px;background:#fff;border:1px solid var(--line)}.food-item b{font-size:12px}.food-item span{font-size:10px;color:var(--muted);display:block;margin-top:2px}
+.quality-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:650px){.quality-grid{grid-template-columns:repeat(2,1fr)}}
+.quality{border:1px solid var(--line);background:#fafbfc;border-radius:15px;padding:12px;cursor:pointer;text-align:left}.quality.active{background:var(--accent-soft);border-color:#cdd9d0}
+.quality b{display:block;font-size:13px}.quality span{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.chart-card canvas{width:100%;height:220px;display:block}
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}
+.daycell{aspect-ratio:1;border-radius:10px;background:#f0f2f5;border:1px solid #edf0f3;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9097a1}.daycell.l1{background:#e8efea;color:#66786c}.daycell.l2{background:#cfddd3;color:#4d6254}.daycell.l3{background:#aebfaf;color:#fff}.daycell.today{outline:2px solid #7d8e83;outline-offset:2px}
+.log-list{display:grid;gap:8px;margin-top:10px}.log-item{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:14px;background:#fafbfc;border:1px solid var(--line)}.log-left b{font-size:13px}.log-left span{display:block;font-size:11px;color:var(--muted);margin-top:3px}.log-score{font-size:12px;font-weight:800;color:#56675c;white-space:nowrap}
+.pr-list{display:grid;gap:8px}.pr-item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fafbfc}.pr-item b{font-size:13px}.pr-item span{font-size:11px;color:var(--muted);display:block;margin-top:3px}.pr-val{font-weight:850;color:#53645a;white-space:nowrap}
+.metric-entry{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}@media(max-width:760px){.metric-entry{grid-template-columns:repeat(2,1fr)}}
+.metric-entry input{width:100%;border:1px solid #dde2e9;border-radius:10px;padding:9px;background:#fff;font-size:12px}
+.metric-entry button{border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:800}
+.small{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="topbar-inner"><div><div class="brand">Gentle Fit V3.1</div><div class="brand-sub" id="pageSub">首页 · 看节奏，不看完美</div></div><button class="btn btn-soft" onclick="resetWeek()">重置本周</button></div></header>
+
+<main class="container">
+
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="kicker">this week</div>
+    <h1><span id="homeSessions">0</span>/4 次训练</h1>
+    <p>首页只看“这周有没有稳定训练”。动作完成度放到第二层，不拿它制造压力。</p>
+    <div style="margin-top:16px" class="progress"><div id="sessionBar"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:7px" class="small"><span>本周训练次数</span><span id="sessionPct">0%</span></div>
+    <div class="note-box" id="homeMessage">这周还没开始，也没关系。第一节训练完成后再看这里。</div>
+
+    <div class="quick-grid">
+      <div class="quick" onclick="goPage('training')"><div class="icon">🏋️</div><b>训练</b><span>今天练哪一组</span></div>
+      <div class="quick" onclick="goPage('posture')"><div class="icon">🧍</div><b>体态</b><span>8–10 分钟轻量练习</span></div>
+      <div class="quick" onclick="goPage('diet')"><div class="icon">🥣</div><b>饮食</b><span>记录结构，不追求完美</span></div>
+      <div class="quick" onclick="goPage('trend')"><div class="icon">⌁</div><b>趋势与记录</b><span>围度、力量、打卡历史</span></div>
+      <div class="quick" onclick="goPage('review')"><div class="icon">↗</div><b>复盘</b><span>每日 · 每周 · 每月</span></div>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>今天的状态</h2><p>只看几个最有用的信号。</p></div>
+  <section class="card">
+    <div class="stats">
+      <div class="stat"><b id="homeProtein">0g</b><span>今日蛋白估算</span></div>
+      <div class="stat"><b id="homeWater">0ml</b><span>今日饮水</span></div>
+      <div class="stat"><b id="homeQuality">0/4</b><span>饮食结构完成</span></div>
+      <div class="stat"><b id="homeStreak">0</b><span>连续训练日</span></div>
+    </div>
+  </section>
+</section>
+
+<section class="page" id="page-training">
+  <div class="section-title"><h2>训练</h2><p>完成主动作就算有效训练，不需要追求表格全绿。</p></div>
+  <section class="day-card open" data-day="1">
+      <div class="day-head" onclick="toggleDay(this)">
+        <div class="day-head-left"><div class="day-dot d1">D1</div><div><div class="day-title">肩＋胸</div><div class="day-sub">宽肩优先 · 60–75 min</div></div></div>
+        <div class="chev">⌄</div>
+      </div>
+      <div class="mini-progress"><div></div></div>
+      <div class="day-body">
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">器械推胸</div><div class="ex-note">肩胛后收下沉；肩不痛优先于加重量</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">3×8–12</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">上斜哑铃推胸</div><div class="ex-note">凳背20–30°；控制下放</div><div class="fields"><input placeholder="单手kg"><input placeholder="次数"></div></div><div class="rx">3×8–12</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">侧平举</div><div class="ex-note">宽肩核心动作；不耸肩，不甩重量</div><div class="fields"><input placeholder="单手kg"><input placeholder="次数"></div></div><div class="rx">4×12–20</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">反向飞鸟</div><div class="ex-note">后束三角肌；改善圆肩视觉</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">3×12–15</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">夹胸</div><div class="ex-note">补量即可；肩前侧不舒服就减深度</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">2×12–15</div></div>
+      
+        <div class="checkin-row" data-mood-group="肩＋胸">
+          <button type="button" class="mood-btn" onclick="pickMood(this,'轻松')">轻松</button>
+          <button type="button" class="mood-btn active" onclick="pickMood(this,'刚好')">刚好</button>
+          <button type="button" class="mood-btn" onclick="pickMood(this,'累')">有点累</button>
+        </div>
+        <button type="button" class="log-btn" onclick="logWorkout(this,'肩＋胸')">记录本次训练 ✓</button>
+</div>
+    </section><section class="day-card" data-day="2">
+      <div class="day-head" onclick="toggleDay(this)">
+        <div class="day-head-left"><div class="day-dot d2">D2</div><div><div class="day-title">臀＋腿后侧</div><div class="day-sub">翘臀主力 · 65–80 min</div></div></div>
+        <div class="chev">⌄</div>
+      </div>
+      <div class="mini-progress"><div></div></div>
+      <div class="day-body">
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">臀推</div><div class="ex-note">顶峰夹臀1秒；不要用腰顶</div><div class="fields"><input placeholder="总重量kg"><input placeholder="次数"></div></div><div class="rx">4×8–12</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">RDL</div><div class="ex-note">髋向后；只下到腿后侧明显拉伸的位置</div><div class="fields"><input placeholder="总重量kg"><input placeholder="次数"></div></div><div class="rx">3×8–12</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">保加利亚分腿蹲</div><div class="ex-note">前脚稳定；臀腿发力，不抢速度</div><div class="fields"><input placeholder="单手kg"><input placeholder="次数/侧"></div></div><div class="rx">3×8–10/侧</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">腿弯举</div><div class="ex-note">补腿后侧，减少RDL过度依赖腰</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">3×10–15</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">臀外展</div><div class="ex-note">慢开慢回；臀侧发力，不弹</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">3×15–20</div></div>
+      
+        <div class="checkin-row" data-mood-group="臀＋腿后侧">
+          <button type="button" class="mood-btn" onclick="pickMood(this,'轻松')">轻松</button>
+          <button type="button" class="mood-btn active" onclick="pickMood(this,'刚好')">刚好</button>
+          <button type="button" class="mood-btn" onclick="pickMood(this,'累')">有点累</button>
+        </div>
+        <button type="button" class="log-btn" onclick="logWorkout(this,'臀＋腿后侧')">记录本次训练 ✓</button>
+</div>
+    </section><section class="day-card" data-day="3">
+      <div class="day-head" onclick="toggleDay(this)">
+        <div class="day-head-left"><div class="day-dot d3">D3</div><div><div class="day-title">背＋核心</div><div class="day-sub">薄背视觉＋蜂腰 · 60–75 min</div></div></div>
+        <div class="chev">⌄</div>
+      </div>
+      <div class="mini-progress"><div></div></div>
+      <div class="day-body">
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">高位下拉</div><div class="ex-note">小臂/斜方肌抢发力就减重量或改单臂下拉</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">4×8–12</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">单臂下拉</div><div class="ex-note">肘往髋部方向拉；找背阔肌</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数/侧"></div></div><div class="rx">3×10–12/侧</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">坐姿划船</div><div class="ex-note">肩不耸；肘贴身；控制肩胛</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">3×10–12</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">面拉 / 反向飞鸟</div><div class="ex-note">二选一；器械被占就换</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">3×12–15</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">死虫 Dead Bug</div><div class="ex-note">腰不要拱起；核心保持张力</div></div><div class="rx">3×8–12/侧</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">Pallof Press</div><div class="ex-note">抗旋转核心；身体不要拧</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数/侧"></div></div><div class="rx">3×10–15/侧</div></div>
+      
+        <div class="checkin-row" data-mood-group="背＋核心">
+          <button type="button" class="mood-btn" onclick="pickMood(this,'轻松')">轻松</button>
+          <button type="button" class="mood-btn active" onclick="pickMood(this,'刚好')">刚好</button>
+          <button type="button" class="mood-btn" onclick="pickMood(this,'累')">有点累</button>
+        </div>
+        <button type="button" class="log-btn" onclick="logWorkout(this,'背＋核心')">记录本次训练 ✓</button>
+</div>
+    </section><section class="day-card" data-day="4">
+      <div class="day-head" onclick="toggleDay(this)">
+        <div class="day-head-left"><div class="day-dot d4">D4</div><div><div class="day-title">肩＋臀</div><div class="day-sub">X型比例强化 · 60–70 min</div></div></div>
+        <div class="chev">⌄</div>
+      </div>
+      <div class="mini-progress"><div></div></div>
+      <div class="day-body">
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">侧平举</div><div class="ex-note">第二次肩宽刺激；宁轻勿耸</div><div class="fields"><input placeholder="单手kg"><input placeholder="次数"></div></div><div class="rx">4×12–20</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">肩推</div><div class="ex-note">肩前侧不舒服可换器械或减少幅度</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">3×8–12</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">臀推 / 臀桥</div><div class="ex-note">比Day2轻一点，强调控制</div><div class="fields"><input placeholder="总重量kg"><input placeholder="次数"></div></div><div class="rx">3×10–12</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">台阶上步 / 反向箭步蹲</div><div class="ex-note">二选一；膝髋稳定</div><div class="fields"><input placeholder="单手kg"><input placeholder="次数/侧"></div></div><div class="rx">3×10/侧</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">臀外展</div><div class="ex-note">臀中肌；塑造臀侧轮廓</div><div class="fields"><input placeholder="重量kg"><input placeholder="次数"></div></div><div class="rx">3×15–20</div></div>
+        <div class="exercise"><label class="checkwrap"><input class="task" type="checkbox"><span class="checkui"></span></label><div><div class="ex-name">可选有氧</div><div class="ex-note">力量后做；不影响恢复为前提</div></div><div class="rx">15–25 min</div></div>
+      
+        <div class="checkin-row" data-mood-group="肩＋臀">
+          <button type="button" class="mood-btn" onclick="pickMood(this,'轻松')">轻松</button>
+          <button type="button" class="mood-btn active" onclick="pickMood(this,'刚好')">刚好</button>
+          <button type="button" class="mood-btn" onclick="pickMood(this,'累')">有点累</button>
+        </div>
+        <button type="button" class="log-btn" onclick="logWorkout(this,'肩＋臀')">记录本次训练 ✓</button>
+</div>
+    </section>
+  <div class="section-title"><h2>动作进步</h2><p>自动从训练记录里提取最近表现和最好成绩。</p></div>
+  <section class="card"><div class="pr-list" id="prList"></div></section>
+</section>
+
+<section class="page" id="page-posture">
+  <div class="section-title"><h2>体态</h2><p>每天 8–10 分钟即可。</p></div>
+  <section class="card">
+    <div class="soft-list">
+      <label class="soft-check"><input class="posture" type="checkbox"><div><b>Chin Tuck 下巴内收</b><span>8–10次，每次3–5秒</span></div></label>
+      <label class="soft-check"><input class="posture" type="checkbox"><div><b>门框胸肌拉伸</b><span>每侧30秒×2</span></div></label>
+      <label class="soft-check"><input class="posture" type="checkbox"><div><b>Wall Slide / 墙天使</b><span>2×8–10；不要为了贴墙硬拱腰</span></div></label>
+      <label class="soft-check"><input class="posture" type="checkbox"><div><b>Dead Bug</b><span>2×8/侧；腰椎稳定</span></div></label>
+      <label class="soft-check"><input class="posture" type="checkbox"><div><b>Bird Dog</b><span>2×8/侧；骨盆别转</span></div></label>
+      <label class="soft-check"><input class="posture" type="checkbox"><div><b>髋屈肌轻拉伸</b><span>每侧30秒×2；不要压腰</span></div></label>
+    </div>
+  </section>
+  <div class="section-title"><h2>轻有氧</h2><p>恢复优先，不靠有氧赎罪。</p></div>
+  <section class="card"><div class="stats">
+    <div class="stat"><b>1–3次</b><span>每周</span></div><div class="stat"><b>20–30分</b><span>每次</span></div><div class="stat"><b>6–8%</b><span>起始坡度</span></div><div class="stat"><b>4.5–5.2</b><span>km/h</span></div>
+  </div><div class="rule" style="margin-top:10px">小腿疼就降坡度或速度。腿日前后优先轻松走。</div></section>
+</section>
+
+<section class="page" id="page-diet">
+  <div class="section-title"><h2>饮食</h2><p>先记录“吃了什么”和大概蛋白，不发展成压力型卡路里 App。</p></div>
+  <section class="card">
+    <div class="stats">
+      <div class="stat"><b id="dietMeals">0</b><span>今日餐次</span></div>
+      <div class="stat"><b id="dietProtein">0g</b><span>蛋白估算</span></div>
+      <div class="stat"><b id="dietCalories">0</b><span>热量估算 kcal</span></div>
+      <div class="stat"><b id="dietWater">0ml</b><span>饮水</span></div>
+    </div>
+  </section>
+
+  <div class="section-title"><h2>今天的结构</h2><p>四个小圆点，比精准卡路里更适合长期用。</p></div>
+  <section class="card">
+    <div class="quality-grid">
+      <button class="quality" data-q="protein" onclick="toggleQuality(this)"><b>蛋白够了</b><span>每餐有明确蛋白来源</span></button>
+      <button class="quality" data-q="veg" onclick="toggleQuality(this)"><b>蔬菜够了</b><span>至少两餐有蔬菜</span></button>
+      <button class="quality" data-q="carb" onclick="toggleQuality(this)"><b>主食正常</b><span>不极端低碳，也不过量</span></button>
+      <button class="quality" data-q="water" onclick="toggleQuality(this)"><b>水够了</b><span>今天喝水基本到位</span></button>
+    </div>
+  </section>
+
+  <div class="section-title"><h2>快速记一餐</h2><p>蛋白和热量都允许估算。</p></div>
+  <section class="card">
+    <div class="food-entry">
+      <input id="foodName" placeholder="例如：牛丼少饭＋温泉蛋">
+      <input id="foodProtein" placeholder="蛋白g">
+      <input id="foodCalories" placeholder="kcal">
+      <button onclick="addFood()">加入</button>
+    </div>
+    <div class="food-entry" style="margin-top:8px">
+      <input id="waterAmount" placeholder="饮水，例如 500">
+      <input value="ml" disabled><input value="" disabled>
+      <button onclick="addWater()">记水</button>
+    </div>
+    <div class="food-list" id="foodList"></div>
+  </section>
+</section>
+
+<section class="page" id="page-trend">
+  <div class="section-title"><h2>趋势与记录</h2><p>身体变化、训练进步和打卡历史放在一个地方。</p></div>
+  <div class="subtabs">
+    <button class="subtab active" onclick="switchTrend('body',this)">身体趋势</button>
+    <button class="subtab" onclick="switchTrend('strength',this)">训练进步</button>
+    <button class="subtab" onclick="switchTrend('history',this)">打卡记录</button>
+  </div>
+
+  <div class="subpanel active" id="trend-body">
+    
+  <div class="section-title"><h2>身体趋势</h2><p>体重只是一个指标，真正看 X 型轮廓要一起看围度。</p></div>
+  <section class="card">
+    <div class="metric-entry">
+      <input id="metricWeight" placeholder="体重 kg">
+      <input id="metricWaist" placeholder="腰围 cm">
+      <input id="metricChest" placeholder="胸围 cm">
+      <input id="metricHip" placeholder="臀围 cm">
+      <input id="metricShoulder" placeholder="肩围 cm">
+      <button onclick="addMetrics()">记录今天</button>
+    </div>
+  </section>
+
+  <div class="grid2" style="margin-top:14px">
+    <section class="card chart-card"><div class="kicker">weight</div><h3>体重趋势</h3><canvas id="chartWeight" width="800" height="260"></canvas></section>
+    <section class="card chart-card"><div class="kicker">waist</div><h3>腰围趋势</h3><canvas id="chartWaist" width="800" height="260"></canvas></section>
+    <section class="card chart-card"><div class="kicker">chest / hip / shoulder</div><h3>围度变化</h3><canvas id="chartCirc" width="800" height="260"></canvas></section>
+    <section class="card"><div class="kicker">latest</div><h3>最近一次</h3><div class="stats" style="margin-top:10px">
+      <div class="stat"><b id="latestWeight">—</b><span>体重</span></div>
+      <div class="stat"><b id="latestWaist">—</b><span>腰围</span></div>
+      <div class="stat"><b id="latestChest">—</b><span>胸围</span></div>
+      <div class="stat"><b id="latestHip">—</b><span>臀围</span></div>
+    </div></section>
+  </div>
+
+  
+  </div>
+
+  <div class="subpanel" id="trend-strength">
+    <div class="section-title"><h2>训练趋势</h2><p>不是“去了几次”而已，还要看主要动作有没有变强。</p></div>
+  <section class="card"><div class="pr-list" id="trendPRList"></div></section>
+
+  </div>
+
+  <div class="subpanel" id="trend-history">
+    
+  <div class="section-title"><h2>打卡记录</h2><p>近 35 天和最近训练。</p></div>
+  <div class="grid2">
+    <section class="card"><div class="kicker">streak</div><div class="bigstat"><span id="streakNum">0</span>天</div><div class="heatmap" id="heatmap"></div></section>
+    <section class="card"><div class="kicker">recent</div><div class="log-list" id="logList"></div></section>
+  </div>
+
+  </div>
+</section>
+
+<section class="page" id="page-review">
+  <div class="section-title"><h2>复盘</h2><p>每日看状态，每周看执行，每月看趋势。</p></div>
+  <div class="subtabs">
+    <button class="subtab active" onclick="switchReview('daily',this)">每日</button>
+    <button class="subtab" onclick="switchReview('weekly',this)">每周</button>
+    <button class="subtab" onclick="switchReview('monthly',this)">每月</button>
+  </div>
+
+  <div class="subpanel active" id="review-daily">
+    <section class="card"><div class="review-kpis">
+      <div class="review-kpi"><b id="dailyWorkout">—</b><span>今日训练</span></div>
+      <div class="review-kpi"><b id="dailyMeals">0</b><span>今日餐次</span></div>
+      <div class="review-kpi"><b id="dailyProtein">0g</b><span>今日蛋白</span></div>
+      <div class="review-kpi"><b id="dailyQuality">0/4</b><span>饮食结构</span></div>
+    </div><div class="note-box" id="dailyReviewText">今天还没有足够数据，先正常生活。</div></section>
+  </div>
+
+  <div class="subpanel" id="review-weekly">
+    <section class="card"><div class="review-kpis">
+      <div class="review-kpi"><b id="weeklySessions">0</b><span>本周训练</span></div>
+      <div class="review-kpi"><b id="weeklyAvgProtein">0g</b><span>日均蛋白</span></div>
+      <div class="review-kpi"><b id="weeklyDietDays">0</b><span>饮食记录天数</span></div>
+      <div class="review-kpi"><b id="weeklyAvgQuality">0/4</b><span>平均饮食结构</span></div>
+    </div><div class="note-box" id="weeklyReviewText">本周先完成第一节训练。</div></section>
+  </div>
+
+  <div class="subpanel" id="review-monthly">
+    <section class="card"><div class="review-kpis">
+      <div class="review-kpi"><b id="monthlySessions">0</b><span>本月训练</span></div>
+      <div class="review-kpi"><b id="monthlyWeightChange">—</b><span>体重变化</span></div>
+      <div class="review-kpi"><b id="monthlyWaistChange">—</b><span>腰围变化</span></div>
+      <div class="review-kpi"><b id="monthlyHipChange">—</b><span>臀围变化</span></div>
+    </div><div class="note-box" id="monthlyReviewText">月底会根据围度和训练数据自动给出趋势。</div></section>
+  </div>
+</section>
+
+</main>
+
+<nav class="navbar"><div class="nav-inner">
+  <button class="nav-btn active" data-page="home" onclick="goPage('home')"><span class="ico">⌂</span>首页</button>
+  <button class="nav-btn" data-page="training" onclick="goPage('training')"><span class="ico">🏋️</span>训练</button>
+  <button class="nav-btn" data-page="posture" onclick="goPage('posture')"><span class="ico">🧍</span>体态</button>
+  <button class="nav-btn" data-page="diet" onclick="goPage('diet')"><span class="ico">🥣</span>饮食</button>
+  <button class="nav-btn" data-page="trend" onclick="goPage('trend')"><span class="ico">⌁</span>趋势</button>
+  <button class="nav-btn" data-page="review" onclick="goPage('review')"><span class="ico">↗</span>复盘</button>
+</div></nav>
+</div>
+
+<script>
+const STATE_KEY='gentle_fit_v3_state';
+const WORK_KEY='gentle_fit_v3_workouts';
+const DIET_KEY='gentle_fit_v3_diet';
+const QUALITY_KEY='gentle_fit_v3_quality';
+const METRIC_KEY='gentle_fit_v3_metrics';
+
+function dateKey(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+function allInputs(){return [...document.querySelectorAll('input')]}
+function saveState(){const d={};allInputs().forEach((e,i)=>d['i'+i]=e.type==='checkbox'?e.checked:e.value);localStorage.setItem(STATE_KEY,JSON.stringify(d));updateAll()}
+function loadState(){const d=JSON.parse(localStorage.getItem(STATE_KEY)||'{}');allInputs().forEach((e,i)=>{if(d['i'+i]!==undefined){if(e.type==='checkbox')e.checked=d['i'+i];else e.value=d['i'+i]}})}
+function goPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+name).classList.add('active');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const map={home:'首页 · 看节奏，不看完美',training:'训练 · 看进步',posture:'体态 · 轻量完成',diet:'饮食 · 看结构',trend:'趋势 · 身体/训练/记录',review:'复盘 · 每日每周每月'};pageSub.textContent=map[name]||'';if(name==='trend')drawAllCharts();window.scrollTo({top:0,behavior:'smooth'})}
+function toggleDay(head){head.closest('.day-card').classList.toggle('open')}
+function resetWeek(){if(!confirm('重置本周动作勾选？历史记录不会删除。'))return;document.querySelectorAll('.task,.posture').forEach(x=>x.checked=false);saveState()}
+function pickMood(btn){btn.parentElement.querySelectorAll('.mood-btn').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+
+function getWork(){return JSON.parse(localStorage.getItem(WORK_KEY)||'[]')}
+function setWork(v){localStorage.setItem(WORK_KEY,JSON.stringify(v))}
+function getDiet(){return JSON.parse(localStorage.getItem(DIET_KEY)||'[]')}
+function setDiet(v){localStorage.setItem(DIET_KEY,JSON.stringify(v))}
+function getQuality(){return JSON.parse(localStorage.getItem(QUALITY_KEY)||'{}')}
+function setQuality(v){localStorage.setItem(QUALITY_KEY,JSON.stringify(v))}
+function getMetrics(){return JSON.parse(localStorage.getItem(METRIC_KEY)||'[]')}
+function setMetrics(v){localStorage.setItem(METRIC_KEY,JSON.stringify(v))}
+
+function logWorkout(btn,dayName){
+  const card=btn.closest('.day-card'), tasks=[...card.querySelectorAll('.task')];
+  const completed=tasks.filter(x=>x.checked).length,total=tasks.length,pct=total?Math.round(completed/total*100):0;
+  const moodBtn=card.querySelector('.mood-btn.active');const mood=moodBtn?moodBtn.textContent.trim():'刚好';
+  const exercises=[...card.querySelectorAll('.exercise')].map(ex=>{
+    const name=ex.querySelector('.ex-name')?.textContent?.trim()||'';
+    const vals=[...ex.querySelectorAll('.fields input')].map(x=>x.value.trim());
+    return {name,done:!!ex.querySelector('.task')?.checked,weight:vals[0]||'',reps:vals[1]||''}
+  }).filter(x=>x.name);
+  const now=new Date(),logs=getWork();
+  logs.unshift({id:Date.now(),date:dateKey(now),time:now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),dayName,mood,completed,total,pct,exercises});
+  setWork(logs.slice(0,300));renderHistory();renderPRs();renderReview();updateHome();btn.textContent='已记录 ✓';setTimeout(()=>btn.textContent='记录本次训练 ✓',1000)
+}
+
+function addFood(){
+  const name=foodName.value.trim();if(!name)return;
+  const now=new Date(),logs=getDiet();logs.unshift({id:Date.now(),type:'food',date:dateKey(now),time:now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),name,protein:+foodProtein.value||0,calories:+foodCalories.value||0});
+  setDiet(logs.slice(0,800));foodName.value='';foodProtein.value='';foodCalories.value='';renderDiet();renderReview();updateHome()
+}
+function addWater(){
+  const amount=+waterAmount.value||0;if(amount<=0)return;const now=new Date(),logs=getDiet();logs.unshift({id:Date.now(),type:'water',date:dateKey(now),time:now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),amount});setDiet(logs.slice(0,800));waterAmount.value='';renderDiet();renderReview();updateHome()
+}
+function removeDiet(id){setDiet(getDiet().filter(x=>x.id!==id));renderDiet();renderReview();updateHome()}
+
+function toggleQuality(btn){
+  const q=getQuality(),d=dateKey();q[d]=q[d]||{protein:false,veg:false,carb:false,water:false};q[d][btn.dataset.q]=!q[d][btn.dataset.q];setQuality(q);renderQuality();renderReview();updateHome()
+}
+function renderQuality(){
+  const q=getQuality()[dateKey()]||{protein:false,veg:false,carb:false,water:false};
+  document.querySelectorAll('.quality').forEach(b=>b.classList.toggle('active',!!q[b.dataset.q]))
+}
+
+function addMetrics(){
+  const rec={id:Date.now(),date:dateKey(),weight:+metricWeight.value||null,waist:+metricWaist.value||null,chest:+metricChest.value||null,hip:+metricHip.value||null,shoulder:+metricShoulder.value||null};
+  if(![rec.weight,rec.waist,rec.chest,rec.hip,rec.shoulder].some(v=>v!==null))return;
+  const arr=getMetrics().filter(x=>x.date!==rec.date);arr.push(rec);arr.sort((a,b)=>a.date.localeCompare(b.date));setMetrics(arr.slice(-365));
+  metricWeight.value=metricWaist.value=metricChest.value=metricHip.value=metricShoulder.value='';renderMetrics();drawAllCharts();renderReview()
+}
+
+function renderDiet(){
+  const logs=getDiet(),today=dateKey(),t=logs.filter(x=>x.date===today),foods=t.filter(x=>x.type==='food'),waters=t.filter(x=>x.type==='water');
+  dietMeals.textContent=foods.length;dietProtein.textContent=Math.round(foods.reduce((s,x)=>s+(x.protein||0),0))+'g';dietCalories.textContent=Math.round(foods.reduce((s,x)=>s+(x.calories||0),0));dietWater.textContent=Math.round(waters.reduce((s,x)=>s+(x.amount||0),0))+'ml';
+  foodList.innerHTML='';t.slice(0,12).forEach(x=>{const d=document.createElement('div');d.className='food-item';d.innerHTML=x.type==='food'?`<div><b>${x.name}</b><span>${x.time} · 蛋白 ${Math.round(x.protein||0)}g · ${Math.round(x.calories||0)} kcal</span></div><button onclick="removeDiet(${x.id})">删除</button>`:`<div><b>饮水 ${Math.round(x.amount)}ml</b><span>${x.time}</span></div><button onclick="removeDiet(${x.id})">删除</button>`;foodList.appendChild(d)})
+}
+function diffDays(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000)}
+function streak(logs){const dates=[...new Set(logs.map(x=>x.date))].sort().reverse();if(!dates.length)return 0;const t=dateKey(),y=dateKey(new Date(Date.now()-86400000));if(dates[0]!==t&&dates[0]!==y)return 0;let s=1;for(let i=1;i<dates.length;i++){if(diffDays(dates[i],dates[i-1])===1)s++;else break}return s}
+function monday(d){const x=new Date(d);x.setHours(0,0,0,0);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+
+function renderHistory(){
+  const logs=getWork();streakNum.textContent=streak(logs);heatmap.innerHTML='';const by={};logs.forEach(l=>(by[l.date]??=[]).push(l));
+  for(let i=34;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=dateKey(d),a=by[k]||[],p=a.length?Math.max(...a.map(x=>x.pct)):0;const c=document.createElement('div');c.className='daycell'+(p>=80?' l3':p>=50?' l2':p>0?' l1':'')+(i===0?' today':'');c.textContent=d.getDate();heatmap.appendChild(c)}
+  logList.innerHTML='';if(!logs.length){logList.innerHTML='<div class="small">还没有训练记录。</div>'} else logs.slice(0,18).forEach(l=>{const it=document.createElement('div');it.className='log-item';it.innerHTML=`<div class="log-left"><b>${l.dayName}</b><span>${l.date} · ${l.time} · ${l.mood}</span></div><div class="log-score">${l.completed}/${l.total} · ${l.pct}%</div>`;logList.appendChild(it)})
+}
+
+function parseNum(v){const m=String(v||'').match(/[-+]?\d*\.?\d+/);return m?+m[0]:null}
+function collectPRs(){
+  const best={},recent={};getWork().slice().reverse().forEach(w=>w.exercises?.forEach(e=>{if(!e.done)return;const wt=parseNum(e.weight),rp=parseNum(e.reps);if(wt===null&&rp===null)return;recent[e.name]={date:w.date,wt,rp};const score=(wt||0)*1000+(rp||0);if(!best[e.name]||score>best[e.name].score)best[e.name]={score,date:w.date,wt,rp}}));
+  return {best,recent}
+}
+function renderPRs(){
+  const {best,recent}=collectPRs();const names=Object.keys(recent);[prList,trendPRList].forEach(el=>{if(!el)return;el.innerHTML='';if(!names.length){el.innerHTML='<div class="small">记录几次训练后，这里会显示动作进步。</div>';return}names.slice(0,12).forEach(n=>{const r=recent[n],b=best[n],d=document.createElement('div');d.className='pr-item';const now=`${r.wt??'—'}kg × ${r.rp??'—'}`;const bv=`${b.wt??'—'}kg × ${b.rp??'—'}`;d.innerHTML=`<div><b>${n}</b><span>最近：${now} · ${r.date}<br>最佳：${bv} · ${b.date}</span></div><div class="pr-val">${now}</div>`;el.appendChild(d)})})
+}
+
+function renderMetrics(){
+  const arr=getMetrics(),last=arr[arr.length-1];
+  latestWeight.textContent=last?.weight?last.weight+'kg':'—';latestWaist.textContent=last?.waist?last.waist+'cm':'—';latestChest.textContent=last?.chest?last.chest+'cm':'—';latestHip.textContent=last?.hip?last.hip+'cm':'—'
+}
+function drawLine(canvas,series,titleSuffix=''){
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+  const pad={l:50,r:20,t:22,b:34};const pts=series.flatMap(s=>s.data.filter(p=>p.v!==null&&isFinite(p.v)));
+  if(pts.length<2){ctx.fillStyle='#8a919b';ctx.font='24px sans-serif';ctx.fillText('记录至少 2 次后显示趋势',70,H/2);return}
+  const vals=pts.map(p=>p.v),min=Math.min(...vals),max=Math.max(...vals),span=Math.max(1,max-min),lo=min-span*.15,hi=max+span*.15;
+  ctx.strokeStyle='#e5e9ef';ctx.lineWidth=1;for(let i=0;i<4;i++){const y=pad.t+i*(H-pad.t-pad.b)/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke()}
+  series.forEach((s,si)=>{const data=s.data.filter(p=>p.v!==null&&isFinite(p.v));if(data.length<2)return;ctx.strokeStyle=['#607166','#8999a8','#a58f93'][si%3];ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=3;ctx.beginPath();data.forEach((p,i)=>{const x=pad.l+i*(W-pad.l-pad.r)/(Math.max(1,data.length-1)),y=pad.t+(hi-p.v)/(hi-lo)*(H-pad.t-pad.b);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();data.forEach((p,i)=>{const x=pad.l+i*(W-pad.l-pad.r)/(Math.max(1,data.length-1)),y=pad.t+(hi-p.v)/(hi-lo)*(H-pad.t-pad.b);ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()})});
+  ctx.fillStyle='#7b828d';ctx.font='20px sans-serif';ctx.fillText(lo.toFixed(1),4,H-pad.b);ctx.fillText(hi.toFixed(1),4,pad.t+6)
+}
+function drawAllCharts(){
+  const arr=getMetrics().slice(-12);drawLine(chartWeight,[{data:arr.map(x=>({v:x.weight}))}]);drawLine(chartWaist,[{data:arr.map(x=>({v:x.waist}))}]);drawLine(chartCirc,[{data:arr.map(x=>({v:x.chest}))},{data:arr.map(x=>({v:x.hip}))},{data:arr.map(x=>({v:x.shoulder}))}])
+}
+
+function renderReview(){
+  const diet=getDiet(),work=getWork(),q=getQuality(),today=dateKey(),metrics=getMetrics();
+  const tf=diet.filter(x=>x.date===today&&x.type==='food'),tw=diet.filter(x=>x.date===today&&x.type==='water'),todayWork=work.filter(x=>x.date===today),qToday=q[today]||{};
+  dailyWorkout.textContent=todayWork.length?todayWork.length+'次':'休息';dailyMeals.textContent=tf.length;dailyProtein.textContent=Math.round(tf.reduce((s,x)=>s+(x.protein||0),0))+'g';dailyQuality.textContent=Object.values(qToday).filter(Boolean).length+'/4';
+  dailyReviewText.textContent=todayWork.length?'今天已经训练过，剩下重点是正常吃饭和恢复。':(tf.length?'今天有饮食记录，休息日也不用刻意少吃。':'今天还没有太多数据，先正常生活。');
+
+  const ws=dateKey(monday(new Date())),we=new Date(monday(new Date()));we.setDate(we.getDate()+6);const wek=dateKey(we),inW=d=>d>=ws&&d<=wek;
+  const ww=work.filter(x=>inW(x.date)),wd=diet.filter(x=>inW(x.date)&&x.type==='food');weeklySessions.textContent=ww.length;weeklyAvgProtein.textContent=Math.round(wd.reduce((s,x)=>s+(x.protein||0),0)/7)+'g';weeklyDietDays.textContent=new Set(wd.map(x=>x.date)).size;
+  const qDays=Object.entries(q).filter(([d])=>inW(d));const qAvg=qDays.length?(qDays.reduce((s,[,v])=>s+Object.values(v).filter(Boolean).length,0)/qDays.length):0;weeklyAvgQuality.textContent=qAvg.toFixed(1)+'/4';
+  weeklyReviewText.textContent=ww.length>=4?'本周力量训练量已经够了，优先恢复。':ww.length>=2?`本周已经完成 ${ww.length} 次，节奏正常。`:'本周还在前半程，不需要赶。';
+
+  const ym=today.slice(0,7),mw=work.filter(x=>x.date.startsWith(ym));monthlySessions.textContent=mw.length;const mm=metrics.filter(x=>x.date.startsWith(ym));
+  const first=mm[0],last=mm[mm.length-1];
+  const diff=(a,b,u)=>a!=null&&b!=null?((b-a)>=0?'+':'')+(b-a).toFixed(1)+u:'—';
+  monthlyWeightChange.textContent=diff(first?.weight,last?.weight,'kg');monthlyWaistChange.textContent=diff(first?.waist,last?.waist,'cm');monthlyHipChange.textContent=diff(first?.hip,last?.hip,'cm');
+  if(mm.length>=2){const wc=(last.waist??0)-(first.waist??0),hc=(last.hip??0)-(first.hip??0);monthlyReviewText.textContent=(wc<0&&hc>=0)?'这个月腰围下降、臀围稳定或上升，方向很符合你的目标。':(wc<0?'这个月腰围在下降，继续保持训练和饮食节奏。':'先继续积累数据，不用因为单月波动急着改计划。')}
+}
+
+function updateHome(){
+  const work=getWork(),today=dateKey(),ws=dateKey(monday(new Date())),we=new Date(monday(new Date()));we.setDate(we.getDate()+6);const wek=dateKey(we);const weekly=work.filter(x=>x.date>=ws&&x.date<=wek);
+  const sessions=weekly.length;homeSessions.textContent=sessions;const pct=Math.min(100,Math.round(sessions/4*100));sessionBar.style.width=pct+'%';sessionPct.textContent=pct+'%';
+  homeMessage.textContent=sessions>=4?'本周训练已经够了。接下来不用加码，恢复就是计划的一部分。':sessions>=2?`这周已经 ${sessions} 次，节奏很好。`:'先完成下一次训练，不用考虑整周。';
+  const d=getDiet().filter(x=>x.date===today),foods=d.filter(x=>x.type==='food'),waters=d.filter(x=>x.type==='water'),q=getQuality()[today]||{};
+  homeProtein.textContent=Math.round(foods.reduce((s,x)=>s+(x.protein||0),0))+'g';homeWater.textContent=Math.round(waters.reduce((s,x)=>s+(x.amount||0),0))+'ml';homeQuality.textContent=Object.values(q).filter(Boolean).length+'/4';homeStreak.textContent=streak(work)
+}
+function switchReview(type,btn){
+  const page=document.getElementById('page-review');
+  page.querySelectorAll('.subtab').forEach(x=>x.classList.remove('active'));
+  page.querySelectorAll('.subpanel').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('review-'+type).classList.add('active')
+}
+function switchTrend(type,btn){
+  const page=document.getElementById('page-trend');
+  page.querySelectorAll('.subtab').forEach(x=>x.classList.remove('active'));
+  page.querySelectorAll('.subpanel').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('trend-'+type).classList.add('active');
+  if(type==='body')setTimeout(drawAllCharts,50);
+}
+function updateTasks(){
+  document.querySelectorAll('.exercise').forEach(ex=>{const cb=ex.querySelector('.task');if(cb)ex.classList.toggle('done',cb.checked)});
+  document.querySelectorAll('.day-card').forEach(card=>{const t=[...card.querySelectorAll('.task')],d=t.filter(x=>x.checked).length,p=t.length?Math.round(d/t.length*100):0;const bar=card.querySelector('.mini-progress>div');if(bar)bar.style.width=p+'%'})
+}
+function updateAll(){updateTasks();renderDiet();renderQuality();renderHistory();renderPRs();renderMetrics();renderReview();updateHome()}
+document.addEventListener('input',()=>{saveState()});document.addEventListener('change',()=>{saveState()});
+loadState();updateAll();
+</script>
+</body>
+</html>
